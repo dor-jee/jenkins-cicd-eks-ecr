@@ -1,6 +1,7 @@
-#!/usr/bin.env groovy
+#!/usr/bin/env groovy
 
-pipeline {   
+
+pipeline {
     agent any
     tools {
         maven 'maven-3.9'
@@ -41,9 +42,18 @@ pipeline {
             }
         }
         stage("deploy") {
+            environment {
+                AWS_SECRET_ACCESS_KEY = credentials('jenkins_aws_secret_access_key')
+                AWS_ACCESS_KEY_ID = credentials('jenkins_aws_access_key_id')
+                AWS_REGION = 'eu-central-2'
+                AWS_DEFAULT_REGION = 'eu-central-2'
+                APP_NAME = 'java-maven-app'
+            }
             steps {
                 script {
-                    echo "deploying the application..."
+                    echo "Deploying the Docker image..."
+                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
+                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
 
                 }
             }
