@@ -6,6 +6,10 @@ pipeline {
     tools {
         maven 'maven-3.9'
     }
+    environment {
+        DOCKER_REPO_SERVER = '226945380020.dkr.ecr.eu-central-2.amazonaws.com'
+        DOCKER_REPO = "${DOCKER_REPO_SERVER}/java-maven-app"
+    }
     stages {
         stage('increment version') {
             steps {
@@ -33,10 +37,10 @@ pipeline {
             steps {
                 script {
                     echo "Building the docker image..."
-                    sh "docker build -t ndorjee/maven-app:${IMAGE_NAME} ."
-                    withCredentials([usernamePassword(credentialsId: "docker-creds", usernameVariable: "USER", passwordVariable: "PASS")]) {
-                        sh "echo $PASS | docker login -u $USER --password-stdin"
-                        sh "docker push ndorjee/maven-app:${IMAGE_NAME}"
+                    sh "docker build -t ${DOCKER_REPO}:${IMAGE_NAME} ."
+                    withCredentials([usernamePassword(credentialsId: "ecr-credentials", usernameVariable: "USER", passwordVariable: "PASS")]) {
+                        sh 'echo $PASS | docker login -u $USER --password-stdin ${DOCKER_REPO_SERVER}'
+                        sh "docker push ${DOCKER_REPO}:${IMAGE_NAME}"
                     }
                 }
             }
